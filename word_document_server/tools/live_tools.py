@@ -1610,18 +1610,19 @@ async def word_live_modify_table(
     accept_revisions: bool = False,
     track_changes: bool = False,
     scrub_orphans: bool = True,
+    position: str = "end",
 ) -> str:
     """[Requires Word open — Windows or macOS] Modify a table in an open Word document.
 
     Operations: get_info, set_cell, set_row, set_range, add_column, delete_column,
-    add_row, delete_row, merge_cells, autofit, delete_table.
+    add_row, delete_row, merge_cells, autofit, delete_table, duplicate (Windows only).
     All row/col indices are 1-based (Word COM standard).
 
     Args:
         filename: Document name or path (None = active document).
         table_index: 1-based table index (default 1).
         operation: One of: get_info, set_cell, set_row, set_range, add_column,
-            delete_column, add_row, delete_row, merge_cells, autofit, delete_table.
+            delete_column, add_row, delete_row, merge_cells, autofit, delete_table, duplicate.
         row: Row index for set_cell, set_row, delete_row.
         col: Column index for set_cell, delete_column.
         text: Text for set_cell.
@@ -1640,11 +1641,17 @@ async def word_live_modify_table(
         track_changes: Track modifications as revisions.
         scrub_orphans: For delete_table — scan the deletion site for orphan
             cell-separator (\\x07) bytes and remove them. Default True.
+        position: For duplicate (Windows only), "end" (default), "start", or
+            a character offset as a string outside tables in the main body.
+            Copies the entire formatted table; inserts a paragraph break if
+            needed to keep it separate. Use new_table_index to edit the copy.
 
     Returns:
         JSON with operation result.
     """
     if _MAC_AVAILABLE:
+        if operation.lower() == "duplicate":
+            return json.dumps({"error": "Table duplication is only available on Windows"})
         from word_document_server.core.word_mac import mac_modify_table
         return mac_modify_table(filename=filename, table_index=table_index, operation=operation, row=row, col=col, text=text, before_row=before_row, cells=cells, track_changes=track_changes)
 
@@ -1746,10 +1753,13 @@ async def word_live_modify_table(
                 elif op == "delete_table":
                     result = table_com.delete_table(table, scrub_orphans=scrub_orphans)
 
+                elif op == "duplicate":
+                    result = table_com.duplicate_table(table, position)
+
                 else:
                     return json.dumps({
                         "error": f"Unknown operation '{op}'. Use: get_info, set_cell, set_row, set_range, "
-                        "add_column, delete_column, add_row, delete_row, merge_cells, autofit, delete_table"
+                        "add_column, delete_column, add_row, delete_row, merge_cells, autofit, delete_table, duplicate"
                     })
             finally:
                 if track_changes:

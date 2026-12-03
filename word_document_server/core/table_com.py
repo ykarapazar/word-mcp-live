@@ -32,6 +32,43 @@ def get_info(table):
     return {"rows": rows, "cols": cols, "data": data}
 
 
+def duplicate_table(table, position: str) -> dict[str, int]:
+    """Insert a formatted copy in the main document and return its index and start."""
+    doc = table.Range.Document
+    tables = doc.Tables
+    count = tables.Count
+    last = doc.Content.End - 1
+    if position == "end":
+        offset = last
+    elif position == "start":
+        offset = 0
+    else:
+        try:
+            offset = int(position)
+        except ValueError:
+            raise ValueError("position must be 'start', 'end', or a character offset") from None
+    if not 0 <= offset <= last:
+        raise ValueError(f"position {offset} out of range (0..{last})")
+
+    copy_index = 1
+    for existing in tables:
+        span = existing.Range
+        if span.Start <= offset < span.End:
+            raise ValueError(f"position {offset} is inside a table; choose a position outside all tables")
+        if span.End <= offset:
+            copy_index += 1
+
+    if offset and doc.Range(offset - 1, offset).Text != "\r":
+        # Without a paragraph break Word absorbs preceding text into the
+        # first cell, or merges the copy into the preceding table.
+        doc.Range(offset, offset).InsertBefore("\r")
+        offset += 1
+    doc.Range(offset, offset).FormattedText = table.Range.FormattedText
+    if tables.Count != count + 1 or tables.Item(copy_index).Range.Start != offset:
+        raise ValueError("Word did not insert a separate table at the requested position. Undo before retrying.")
+    return {"new_table_index": copy_index, "start": offset}
+
+
 def set_cell(table, row, col, text, accept_revisions=False):
     """Set cell text at (row, col). accept_revisions=True clears tracked changes first."""
     _validate_cell(table, row, col)

@@ -185,7 +185,7 @@ These require Microsoft Word to be running, on Windows (COM automation) or macOS
 | `word_live_format_table` | Format an existing table |
 | `word_live_apply_list` | Apply bullet, numbered, or multilevel list formatting |
 | `word_live_setup_heading_numbering` | Auto-numbered headings (1. / 1.1) with configurable style |
-| `word_live_modify_table` | Modify table structure: get info, set cell, set row, set range, add/delete rows/columns, merge cells, autofit, or delete table |
+| `word_live_modify_table` | Get info, set cells/rows/ranges, add/delete rows or columns, merge cells, autofit, or delete a table. On Windows, duplicate a formatted table in the same document: `{"table_index":1,"operation":"duplicate","position":"end"}`. Use the returned `new_table_index` to edit the copy. |
 | `word_live_save` | Save document in place or save-as to a new path (docx, pdf, rtf, txt) |
 | `word_live_toggle_track_changes` | Toggle or explicitly set track changes mode on/off |
 | `word_live_insert_image` | Insert an image with sizing, alignment, wrapping, and optional border |
