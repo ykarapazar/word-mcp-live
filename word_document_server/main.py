@@ -1145,12 +1145,13 @@ def register_tools():
         autofit_mode: str = "content",
         accept_revisions: bool = False,
         track_changes: bool = False,
+        position: str = "end",
     ):
         return live_tools.word_live_modify_table(
             filename, table_index, operation, row, col, text,
             before_row, before_col, header, cells,
             start_row, start_col, end_row, end_col,
-            autofit_mode, accept_revisions, track_changes,
+            autofit_mode, accept_revisions, track_changes, position=position,
         )
 
     @mcp.tool(

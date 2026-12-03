@@ -261,7 +261,7 @@ Live tools now work on macOS via JavaScript for Automation (JXA). Same tool name
 | Comments (add, delete, list) | COM | JXA |
 | Tables (add, read, modify rows/cells) | COM | JXA |
 | Page layout, headers, bookmarks | COM | JXA |
-| Table formatting (`word_live_format_table`) | COM | Not available |
+| Table formatting and duplication | COM | Not available |
 | Images, multi-paragraph insert | COM | Not available |
 | Equations, cross-references | COM | Not available |
 | Snapshot diff/status, document properties | COM | Not available |
