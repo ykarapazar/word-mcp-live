@@ -77,6 +77,82 @@ def test_convert_to_pdf_with_temp_docx(tmp_path: Path):
     assert found.stat().st_size > 0, f"The generated PDF file is empty: {found}"
 
 
+@pytest.mark.parametrize('mode', ['new', 'conversion-error', 'existing', 'init-error'])
+def test_windows_pdf_conversion_manages_com_on_the_calling_thread(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+):
+    import sys
+    import threading
+    from types import SimpleNamespace
+
+    from word_document_server.tools import extended_document_tools
+
+    changed_mode = -2147417850
+    events = []
+    initialized = mode == 'existing'
+    com_thread = threading.get_ident()
+
+    class ComError(Exception):
+        hresult = changed_mode
+
+    def initialize(apartment):
+        nonlocal initialized
+        assert threading.get_ident() == com_thread
+        assert apartment == 2
+        events.append('initialize')
+        if mode == 'existing':
+            raise ComError('COM already uses a different apartment mode')
+        if mode == 'init-error':
+            raise RuntimeError('COM startup failed')
+        initialized = True
+
+    def uninitialize():
+        nonlocal initialized
+        assert threading.get_ident() == com_thread
+        assert initialized and mode != 'existing'
+        initialized = False
+        events.append('uninitialize')
+
+    def convert(source, target):
+        assert threading.get_ident() == com_thread
+        events.append('convert')
+        if not initialized:
+            raise RuntimeError('CoInitialize has not been called')
+        assert Path(source).name == 'sample.docx'
+        if mode == 'conversion-error':
+            raise RuntimeError('Word rejected the file')
+        Path(target).write_bytes(b'%PDF-1.4\n')
+
+    monkeypatch.setattr(extended_document_tools.platform, 'system', lambda: 'Windows')
+    monkeypatch.setitem(sys.modules, 'pythoncom', SimpleNamespace(
+        CoInitializeEx=initialize, CoUninitialize=uninitialize,
+        COINIT_APARTMENTTHREADED=2, com_error=ComError,
+    ))
+    monkeypatch.setitem(sys.modules, 'winerror', SimpleNamespace(RPC_E_CHANGED_MODE=changed_mode))
+    monkeypatch.setitem(sys.modules, 'docx2pdf', SimpleNamespace(convert=convert))
+    source = tmp_path / 'sample.docx'
+    _make_sample_docx(source)
+    target = tmp_path / 'result.pdf'
+
+    result = asyncio.run(convert_to_pdf(str(source), str(target)))
+
+    if mode == 'init-error':
+        assert 'COM startup failed' in result
+        assert events == ['initialize']
+        assert not target.exists()
+    elif mode == 'conversion-error':
+        assert 'Word rejected the file' in result
+        assert events == ['initialize', 'convert', 'uninitialize']
+        assert not target.exists()
+    else:
+        assert 'successfully converted' in result
+        assert target.read_bytes().startswith(b'%PDF')
+        if mode == 'existing':
+            assert events == ['initialize', 'convert']
+            assert initialized
+        else:
+            assert events == ['initialize', 'convert', 'uninitialize']
+
 if __name__ == "__main__":
     # Allow running this file directly for quick verification:
     #   python tests/test_convert_to_pdf.py
