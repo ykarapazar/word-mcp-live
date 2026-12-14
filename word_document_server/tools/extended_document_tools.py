@@ -127,10 +127,27 @@ async def convert_to_pdf(filename: str, output_filename: Optional[str] = None) -
             if system == "Windows":
                 # On Windows, try docx2pdf which uses Microsoft Word
                 try:
+                    import pythoncom
                     from docx2pdf import convert
-                    convert(filename, output_filename)
+                    from winerror import RPC_E_CHANGED_MODE
+
+                    try:
+                        pythoncom.CoInitializeEx(pythoncom.COINIT_APARTMENTTHREADED)
+                    except pythoncom.com_error as error:
+                        if error.hresult != RPC_E_CHANGED_MODE:
+                            raise
+                        # The caller already owns a differently initialized apartment.
+                        initialized_here = False
+                    else:
+                        initialized_here = True
+
+                    try:
+                        convert(filename, output_filename)
+                    finally:
+                        if initialized_here:
+                            pythoncom.CoUninitialize()
                     return f"Document successfully converted to PDF: {output_filename}"
-                except (ImportError, Exception) as e:
+                except Exception as e:
                     return f"Failed to convert document to PDF: {str(e)}\nNote: docx2pdf requires Microsoft Word to be installed."
 
             elif system in ["Linux", "Darwin"]:  # Linux or macOS
