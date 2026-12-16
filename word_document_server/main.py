@@ -2009,6 +2009,13 @@ def run_server():
     """Run the Word Document MCP Server with configurable transport."""
     # Get transport configuration
     config = get_transport_config()
+    transport_type = config['transport']
+    if transport_type == 'stdio':
+        # FastMCP already writes UTF-8 protocol bytes to stdout. Keep stderr
+        # diagnostics UTF-8 too, even on hosts with a legacy console code page.
+        reconfigure_stderr = getattr(sys.stderr, 'reconfigure', None)
+        if callable(reconfigure_stderr):
+            reconfigure_stderr(encoding='utf-8', errors='backslashreplace')
     
     # Setup logging
     # setup_logging(config['debug'])
@@ -2025,7 +2032,6 @@ def run_server():
     register_tools()
     
     # Print startup information
-    transport_type = config['transport']
     print(f"Starting Word Document MCP Server with {transport_type} transport...", file=sys.stderr)
     
     # if config['debug']:
