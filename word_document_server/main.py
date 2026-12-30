@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 # imports word_document_server.defaults, which reads MCP_AUTHOR at import time.
 print("Loading configuration from .env file...", file=sys.stderr)
 load_dotenv()
-from word_document_server.defaults import DEFAULT_AUTHOR, DEFAULT_INITIALS
+from word_document_server.defaults import DEFAULT_AUTHOR, DEFAULT_COMMENT_AUTHOR, DEFAULT_COMMENT_INITIALS
 from word_document_server import __version__
 # Set required environment variable for FastMCP 2.8.1+
 os.environ.setdefault('FASTMCP_LOG_LEVEL', 'INFO')
@@ -782,7 +782,7 @@ def register_tools():
         ),
     )
     def add_comment(filename: str, target_text: str, comment_text: str,
-                    author: str = DEFAULT_AUTHOR, initials: str = DEFAULT_INITIALS):
+                    author: str = DEFAULT_COMMENT_AUTHOR, initials: str = DEFAULT_COMMENT_INITIALS):
         """Add a comment to a Word document anchored to specific text.
         The comment will appear in Word's Review panel attached to the target text.
 
@@ -790,8 +790,8 @@ def register_tools():
             filename: Path to Word document
             target_text: Text in the document to attach the comment to
             comment_text: The comment content
-            author: Comment author name (env: MCP_AUTHOR)
-            initials: Author initials (env: MCP_AUTHOR_INITIALS)
+            author: Comment author name (env: MCP_COMMENT_AUTHOR, else MCP_AUTHOR)
+            initials: Author initials (env: MCP_COMMENT_INITIALS, else MCP_AUTHOR_INITIALS)
         """
         return comment_write_tools.add_comment(filename, target_text, comment_text, author, initials)
 
@@ -1398,7 +1398,7 @@ def register_tools():
         end: int = None,
         paragraph_index: int = None,
         text: str = "",
-        author: str = DEFAULT_AUTHOR,
+        author: str = DEFAULT_COMMENT_AUTHOR,
     ):
         """[Requires Word open — Windows or macOS] Add a comment to a Word document open in Word.
         Specify start/end character positions or paragraph_index (1-indexed). Requires Word running."""
@@ -1416,7 +1416,7 @@ def register_tools():
         filename: str = None,
         comment_index: int = None,
         text: str = "",
-        author: str = DEFAULT_AUTHOR,
+        author: str = DEFAULT_COMMENT_AUTHOR,
     ):
         """[Windows only] Reply to an existing comment in a Word document open in Word.
         Adds a threaded reply. Use word_live_get_comments to find the comment_index.

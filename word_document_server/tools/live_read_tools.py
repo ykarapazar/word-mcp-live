@@ -11,7 +11,7 @@ import sys
 import time
 from difflib import SequenceMatcher
 
-from word_document_server.defaults import DEFAULT_AUTHOR, DEFAULT_INITIALS
+from word_document_server.defaults import DEFAULT_COMMENT_AUTHOR, DEFAULT_COMMENT_INITIALS
 from word_document_server.core.word_com import describe_error, set_author, restore_author
 # macOS JXA dispatch
 _MAC_AVAILABLE = __import__('sys').platform == 'darwin'
@@ -757,7 +757,7 @@ async def word_live_add_comment(
     end: int = None,
     paragraph_index: int = None,
     text: str = "",
-    author: str = DEFAULT_AUTHOR,
+    author: str = DEFAULT_COMMENT_AUTHOR,
 ) -> str:
     """Add a comment to an open Word document.
 
@@ -815,7 +815,7 @@ async def word_live_add_comment(
 
         with undo_record(app, "MCP: Add Comment", doc):
             # Save and restore author
-            prev_author = set_author(app, author, DEFAULT_INITIALS)
+            prev_author = set_author(app, author, DEFAULT_COMMENT_INITIALS)
             try:
                 comment = doc.Comments.Add(rng, text)
             finally:
@@ -838,7 +838,7 @@ async def word_live_reply_to_comment(
     filename: str = None,
     comment_index: int = None,
     text: str = "",
-    author: str = DEFAULT_AUTHOR,
+    author: str = DEFAULT_COMMENT_AUTHOR,
 ) -> str:
     """[Windows only] Reply to an existing comment in an open Word document.
 
@@ -887,7 +887,7 @@ async def word_live_reply_to_comment(
         comment = doc.Comments(comment_index)
 
         with undo_record(app, "MCP: Reply to Comment", doc):
-            prev_author = set_author(app, author, DEFAULT_INITIALS)
+            prev_author = set_author(app, author, DEFAULT_COMMENT_INITIALS)
             try:
                 reply = comment.Replies.Add(comment.Scope, text)
             except AttributeError:

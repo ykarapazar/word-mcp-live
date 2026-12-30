@@ -236,7 +236,7 @@ In the desktop app: Settings → MCP servers → Add server. On Windows, run Cod
 
 </details>
 
-> **`MCP_AUTHOR`** sets your name on tracked changes and comments (default: `"Author"`). **`MCP_AUTHOR_INITIALS`** sets comment initials.
+> **`MCP_AUTHOR`** sets your name on tracked changes and comments (default: `"Author"`). **`MCP_AUTHOR_INITIALS`** sets comment initials. To give comments a different author from tracked changes, also set **`MCP_COMMENT_AUTHOR`** and **`MCP_COMMENT_INITIALS`**.
 
 ## Two Modes
 
@@ -276,6 +276,8 @@ Live tools now work on macOS via JavaScript for Automation (JXA). Same tool name
 |----------|---------|-------------|
 | `MCP_AUTHOR` | `"Author"` | Author name for tracked changes and comments |
 | `MCP_AUTHOR_INITIALS` | `""` | Author initials for comments |
+| `MCP_COMMENT_AUTHOR` | value of `MCP_AUTHOR` | Author name for comments and replies, when it should differ from tracked changes |
+| `MCP_COMMENT_INITIALS` | value of `MCP_AUTHOR_INITIALS` | Author initials for comments and replies |
 | `MCP_TRANSPORT` | `stdio` | Transport type: `stdio`, `sse`, or `streamable-http` |
 | `MCP_HOST` | `0.0.0.0` | Host to bind (for SSE/HTTP transports) |
 | `MCP_PORT` | `8000` | Port to bind (for SSE/HTTP transports) |
