@@ -36,6 +36,7 @@ The server reads the following optional environment variables. These are stored 
 
 - `MCP_AUTHOR` — author name for tracked changes and comments
 - `MCP_AUTHOR_INITIALS` — author initials for comments
+- `MCP_COMMENT_AUTHOR`, `MCP_COMMENT_INITIALS` — author name and initials for comments, when different from the above
 - `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` — transport configuration
 
 ## Open Source

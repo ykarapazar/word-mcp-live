@@ -30,6 +30,20 @@
           "isRequired": false,
           "format": "string",
           "isSecret": false
+        },
+        {
+          "name": "MCP_COMMENT_AUTHOR",
+          "description": "Author name shown on comments and replies (default: MCP_AUTHOR)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "MCP_COMMENT_INITIALS",
+          "description": "Author initials shown on comments and replies (default: MCP_AUTHOR_INITIALS)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
         }
       ]
     }

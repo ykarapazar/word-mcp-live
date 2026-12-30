@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **`MCP_COMMENT_AUTHOR` / `MCP_COMMENT_INITIALS`** environment variables: comments and replies (`add_comment`, `word_live_add_comment`, `word_live_reply_to_comment`) can carry a different author from tracked changes. When unset they fall back to `MCP_AUTHOR` / `MCP_AUTHOR_INITIALS`, as before.
+
 ## [1.6.22] - 2026-11-10
 
 ### Fixed
